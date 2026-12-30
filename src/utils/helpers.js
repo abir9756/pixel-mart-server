@@ -95,8 +95,10 @@ export function isCompletedPaidOrder(order) {
 export function calcFinalPrice(regularPrice, discountPrice) {
   const regular = round2(regularPrice)
   if (discountPrice == null || discountPrice === "") return regular
-  const discount = round2(discountPrice)
-  if (!Number.isFinite(discount) || discount < 0) return regular
+  const rawDiscount = Number(discountPrice)
+  if (!Number.isFinite(rawDiscount)) return regular
+  const discount = round2(rawDiscount)
+  if (discount < 0) return regular
   return discount < regular ? discount : regular
 }
 

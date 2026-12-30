@@ -13,7 +13,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose"
 import { fromNodeHeaders } from "better-auth/node"
 
-import { auth } from "../config/auth.js"
+import { getAuth } from "../config/auth.js"
 import { env } from "../config/env.js"
 import { COLLECTIONS, col } from "../config/db.js"
 import { AppError } from "../utils/AppError.js"
@@ -64,7 +64,7 @@ async function resolveUser(req) {
   const cookie = req.headers.cookie
   if (cookie) {
     try {
-      const session = await auth.api.getSession({
+      const session = await getAuth().api.getSession({
         headers: fromNodeHeaders(req.headers),
       })
       if (session?.user?.id) {

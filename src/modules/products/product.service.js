@@ -298,7 +298,7 @@ export async function getPublicProduct(idOrSlug, viewer = null) {
       {
         $project: {
           ...PROJECT_STAGE.$project,
-          description: 1, previewImages: 1, digitalFileKey: 0,
+          description: 1, previewImages: 1,
         },
       },
     ])

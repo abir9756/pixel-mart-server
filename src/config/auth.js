@@ -7,6 +7,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api"
 
 import { env, isGoogleConfigured } from "./env.js"
 import { COLLECTIONS, col, getClient, getDb } from "./db.js"
+import { toObjectId } from "../utils/helpers.js"
 
 const socialProviders = {}
 if (isGoogleConfigured()) {
@@ -16,7 +17,10 @@ if (isGoogleConfigured()) {
   }
 }
 
-export const auth = betterAuth({
+// Better Auth is created lazily after MongoDB is connected. Importing this
+// module never touches the database, so route modules can import it safely.
+export function createAuth() {
+  return betterAuth({
   appName: "PixelMart",
   baseURL: env.apiUrl,
   secret: env.authSecret,
@@ -47,7 +51,7 @@ export const auth = betterAuth({
       storeDescription: { type: "string", required: false, defaultValue: "", input: false },
       profileImage: { type: "string", required: false, defaultValue: "", input: true },
       wishlist: { type: "string[]", required: false, defaultValue: [], input: false, returned: false },
-      notifications: { type: "json", required: false, input: false, returned: false },
+      notifications: { type: "string[]", required: false, defaultValue: [], input: false, returned: false },
     },
   },
   session: {
@@ -118,10 +122,13 @@ export const auth = betterAuth({
       create: {
         // Blocked accounts cannot open new sessions.
         before: async (session) => {
+          const userId = toObjectId(session.userId) ?? session.userId
           const user = await col(COLLECTIONS.users).findOne(
-            { _id: session.userId },
+            { _id: userId },
             { projection: { isBlocked: 1 } }
           )
+          // During sign-up the hook can run just before the new user document
+          // is visible, so only an existing blocked user is rejected here.
           if (user?.isBlocked) {
             throw new APIError("FORBIDDEN", {
               message: "Your account has been blocked. Please contact support.",
@@ -142,3 +149,11 @@ export const auth = betterAuth({
     }),
   ],
 })
+}
+
+let authInstance = null
+
+export function getAuth() {
+  if (!authInstance) authInstance = createAuth()
+  return authInstance
+}
