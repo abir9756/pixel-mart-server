@@ -121,7 +121,7 @@ export function sellerProductDto(doc) {
   return {
     ...card,
     hasFile: Boolean(doc.digitalFileKey),
-    fileName: doc.digitalFileName ?? "",
+    fileName: doc.fileName ?? "",
     previewImages: Array.isArray(doc.previewImages) ? doc.previewImages : [],
   }
 }
