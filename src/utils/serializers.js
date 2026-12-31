@@ -3,6 +3,25 @@
 // storage keys, internal payment payloads) out of API responses.
 import { toIso, toNumber, round2 } from "./helpers.js"
 
+const APPLICATION_STATUSES = ["pending", "approved", "rejected"]
+
+// Only a real application object with a known status counts as an application.
+// Legacy accounts created before the auth hook fix may hold the string "null"
+// (or other junk) in sellerApplication; those must be treated as "no application".
+export function sellerApplicationDto(application) {
+  if (!application || typeof application !== "object") return null
+  if (!APPLICATION_STATUSES.includes(application.status)) return null
+  return {
+    storeName: application.storeName ?? "",
+    storeDescription: application.storeDescription ?? "",
+    status: application.status,
+    submittedAt: toIso(application.submittedAt),
+    reviewedAt: toIso(application.reviewedAt),
+    reviewedBy: application.reviewedBy ? String(application.reviewedBy) : null,
+    rejectionReason: application.rejectionReason ?? "",
+  }
+}
+
 export function publicUser(user) {
   if (!user) return null
   return {
@@ -16,19 +35,7 @@ export function publicUser(user) {
     storeName: user.storeName ?? "",
     storeDescription: user.storeDescription ?? "",
     isBlocked: Boolean(user.isBlocked),
-    sellerApplication: user.sellerApplication
-      ? {
-          storeName: user.sellerApplication.storeName ?? "",
-          storeDescription: user.sellerApplication.storeDescription ?? "",
-          status: user.sellerApplication.status ?? "pending",
-          submittedAt: toIso(user.sellerApplication.submittedAt),
-          reviewedAt: toIso(user.sellerApplication.reviewedAt),
-          reviewedBy: user.sellerApplication.reviewedBy
-            ? String(user.sellerApplication.reviewedBy)
-            : null,
-          rejectionReason: user.sellerApplication.rejectionReason ?? "",
-        }
-      : null,
+    sellerApplication: sellerApplicationDto(user.sellerApplication),
     createdAt: toIso(user.createdAt),
     updatedAt: toIso(user.updatedAt),
   }

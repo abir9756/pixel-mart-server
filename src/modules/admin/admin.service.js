@@ -125,7 +125,8 @@ export async function changeUserRole(admin, userId, nextRole) {
   const now = new Date()
   const update = { role: nextRole, updatedAt: now }
   if (nextRole === "seller") {
-    const application = target.sellerApplication
+    const application =
+      target.sellerApplication && typeof target.sellerApplication === "object" ? target.sellerApplication : null
     if (!application || application.status !== "approved") {
       update.sellerApplication = {
         storeName: application?.storeName || target.storeName || target.name,
@@ -186,7 +187,7 @@ export async function setUserBlocked(admin, userId, blocked) {
 export async function listSellerApplications(query = {}) {
   const page = clampInt(query.page, { min: 1, max: 10000, fallback: 1 })
   const limit = clampInt(query.limit, { min: 1, max: 50, fallback: 10 })
-  const match = { sellerApplication: { $ne: null } }
+  const match = { "sellerApplication.status": { $in: ["pending", "approved", "rejected"] } }
   if (query.status && ["pending", "approved", "rejected"].includes(query.status)) {
     match["sellerApplication.status"] = query.status
   }
@@ -206,7 +207,7 @@ export async function listSellerApplications(query = {}) {
       .limit(limit)
       .toArray(),
     collection.aggregate([
-      { $match: { sellerApplication: { $ne: null } } },
+      { $match: { "sellerApplication.status": { $in: ["pending", "approved", "rejected"] } } },
       { $group: { _id: "$sellerApplication.status", count: { $sum: 1 } } },
     ]).toArray(),
   ])
@@ -236,7 +237,8 @@ export async function reviewSellerApplication(admin, userId, action, reason = ""
 
   const target = await col(COLLECTIONS.users).findOne({ _id })
   if (!target) throw new AppError(404, "User not found.", "NOT_FOUND")
-  const application = target.sellerApplication
+  const application =
+    target.sellerApplication && typeof target.sellerApplication === "object" ? target.sellerApplication : null
   if (!application || !application.status) throw new AppError(404, "This user has no seller application.", "NOT_FOUND")
   if (application.status !== "pending") {
     throw new AppError(409, `This application was already ${application.status}.`, "APPLICATION_ALREADY_REVIEWED")

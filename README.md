@@ -51,7 +51,7 @@ See `.env.example` for the full annotated list. The essentials:
 | `npm.cmd run dev` | `node --watch src/server.js`. |
 | `npm.cmd run start` | `node src/server.js`. |
 | `npm.cmd run seed` / `npm.cmd run seed:reset` | Idempotent seed / drop + reseed demo data. |
-| `npm.cmd run test:unit` | `node:test` unit tests for pure helpers (`src/tests/helpers.test.js`). |
+| `npm.cmd run test:unit` | `node:test` unit tests for pure helpers and serializers (`src/tests/helpers.test.js`, `src/tests/serializers.test.js`). |
 | `npm.cmd run test:smoke` | End-to-end HTTP smoke test against a running server + real MongoDB (and Stripe test API when configured). Creates and cleans up its own test data. |
 
 ## Source layout
@@ -91,6 +91,6 @@ src/
 
 ## Verified results (local)
 
-- `npm.cmd run test:unit`: **12 passed, 0 failed**
+- `npm.cmd run test:unit`: **15 passed, 0 failed**
 - `npm.cmd run test:smoke`: **28 passed, 0 failed, 2 skipped notes** (real-card Stripe paid transition and live Gemini answer were not exercised; see the root README)
 - Next.js client production build and 46 browser E2E checks passed against this server (details in root README).

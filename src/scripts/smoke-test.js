@@ -307,6 +307,17 @@ async function main() {
     assert.equal(me.data.user.role, "buyer")
     assert.equal(me.data.user.storeName, "")
     assert.equal(me.data.user.isBlocked, false)
+    // A brand-new account has NO seller application — it must not look "pending".
+    assert.equal(me.data.user.sellerApplication, null)
+    const freshStatus = await request("/api/seller/application", { token: state.testToken })
+    assert.equal(freshStatus.status, 200)
+    assert.equal(freshStatus.data.sellerApplication, null)
+    const adminListBefore = await request("/api/admin/seller-applications?limit=50", { token: state.adminToken })
+    assert.equal(adminListBefore.status, 200)
+    assert.ok(
+      !adminListBefore.data.applications.some((entry) => entry.user.id === registered.data.user.id),
+      "a user without an application must not appear in admin seller applications"
+    )
 
     const escalation = await request("/api/users/me", {
       method: "PATCH", token: state.testToken, body: { role: "admin" },

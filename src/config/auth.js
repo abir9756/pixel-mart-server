@@ -113,7 +113,11 @@ export function createAuth() {
             profileImage: user.profileImage || user.image || "",
             wishlist: [],
             notifications: [],
-            sellerApplication: null,
+            // Do NOT set `sellerApplication: null` here. The MongoDB adapter
+            // JSON-stringifies json-typed fields when the value is an object
+            // (typeof null === "object"), which stores the string "null" and
+            // later looks like a real pending application. Leaving the field
+            // unset means the account simply has no application.
           },
         }),
       },
