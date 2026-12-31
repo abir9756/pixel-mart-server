@@ -29,7 +29,7 @@ export const env = {
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
   stripeCurrency: (process.env.STRIPE_CURRENCY || "usd").toLowerCase(),
   geminiApiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY || "",
-  geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   downloadTokenSecret:
     process.env.DOWNLOAD_TOKEN_SECRET ||
     (process.env.BETTER_AUTH_SECRET ? `${process.env.BETTER_AUTH_SECRET}:downloads` : ""),

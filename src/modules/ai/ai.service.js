@@ -201,11 +201,21 @@ async function callGemini({ query, candidates, categories, hints, catalogContext
     signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
   })
 
-  if (!response.ok) {
-    const error = new Error(`Gemini request failed with status ${response.status}`)
-    error.status = response.status
-    throw error
-  }
+ if (!response.ok) {
+  const errorBody = await response.text()
+
+  console.error("[ai] Gemini API error:", {
+    status: response.status,
+    details: errorBody.slice(0, 1500),
+  })
+
+  const error = new Error(
+    `Gemini request failed with status ${response.status}: ${errorBody.slice(0, 500)}`
+  )
+
+  error.status = response.status
+  throw error
+}
   const data = await response.json()
   const text = (data?.candidates?.[0]?.content?.parts ?? [])
     .map((part) => part?.text ?? "")

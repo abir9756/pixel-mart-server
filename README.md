@@ -36,7 +36,7 @@ See `.env.example` for the full annotated list. The essentials:
 | `BETTER_AUTH_SECRET` | yes | ≥16-char auth secret; also seeds the download-token secret if `DOWNLOAD_TOKEN_SECRET` is unset. |
 | `MONGODB_URI` (or `MONGODB_URL`), `DB_NAME` | yes / no | MongoDB connection and database name (default `pixelmart`). |
 | `STRIPE_SECRET_KEY`, `STRIPE_CURRENCY` | for payments / no | Stripe test/live secret key; currency default `usd`. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | optional | Enables Gemini recommendations; model default `gemini-2.5-flash`. |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | optional | Enables Gemini recommendations; model default `gemini-3.5-flash-lite` (retired models such as `gemini-2.5-flash` return HTTP 404 for new keys). |
 | `DOWNLOAD_TOKEN_SECRET` | recommended | HS256 secret for 5-minute download URLs. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | Enables Google OAuth (redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`). |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BUYER_EMAIL`, `BUYER_PASSWORD`, `SELLER_EMAIL`, `SELLER_PASSWORD` | for seeding | Credentials used by `npm run seed` (passwords follow the same policy as registration). |
